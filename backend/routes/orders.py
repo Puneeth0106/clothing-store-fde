@@ -40,4 +40,3 @@ def get_order_history(user_email: str):
         orders_collection.find({"user_email": user_email}, {"_id": 0}).sort("created_at", -1)
     )
     return orders
-
