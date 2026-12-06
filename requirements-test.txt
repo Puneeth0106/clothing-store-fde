@@ -1,0 +1,12 @@
+pytest
+fastapi
+httpx
+openpyxl
+pymongo
+pydantic-settings
+python-dotenv
+python-multipart
+logfire
+mongomock
+Pillow
+ruff

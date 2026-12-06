@@ -45,7 +45,7 @@ htmlcov/
 # Jupyter
 .ipynb_checkpoints/
 
-# Local scratch notebooks — never committed
+# Local scratch notebooks ,  never committed
 experiments/
 
 # Original archives and local verification caches
