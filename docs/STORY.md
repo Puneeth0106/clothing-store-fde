@@ -1,7 +1,7 @@
 # The Story ,  LUXE as a Forward-Deployed AI engagement
 
 This project is shaped like the real work of a **Forward Deployed AI Engineer
-(FDE)**: an engineer who embeds with a client and owns an AI feature end to end , 
+(FDE)**: an engineer who embeds with a client and owns an AI feature end to end ,
 scoping it, proving it, writing the production code, wiring it into the client's
 system, and keeping it honest with evals.
 

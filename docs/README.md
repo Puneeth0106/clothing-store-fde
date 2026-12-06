@@ -24,7 +24,7 @@ are new:
 ## The one-paragraph version
 
 A **browser** loads a plain JavaScript storefront. It talks to a **FastAPI**
-(Python) backend over a small JSON API. The backend keeps all its data , 
+(Python) backend over a small JSON API. The backend keeps all its data ,
 products, carts, orders, user accounts ,  in **MongoDB**. When a shopper talks to
 the assistant, the backend hands the message to a **Pydantic AI** agent running
 on **Groq**'s language models; the agent calls one tool, `search_products`,

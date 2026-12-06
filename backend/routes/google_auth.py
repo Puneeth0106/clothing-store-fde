@@ -1,6 +1,6 @@
 """
 Google Sign-In: token verification and auto-registration. Split out from
-auth.py since it's a distinct identity mechanism (no password involved , 
+auth.py since it's a distinct identity mechanism (no password involved ,
 Google's signature on the ID token is the proof of identity).
 """
 import re

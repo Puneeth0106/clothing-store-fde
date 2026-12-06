@@ -93,7 +93,7 @@ gcloud auth configure-docker asia-south1-docker.pkg.dev
 ## 5. Create a dedicated service account for the deploy
 
 ```bash
-# This is the identity that will actually run the build + deploy steps , 
+# This is the identity that will actually run the build + deploy steps ,
 # not your own user account
 gcloud iam service-accounts create fde-deployer \
   --display-name="FDE Deploy Service Account"
@@ -174,7 +174,7 @@ grant needed.)*
 
 ```bash
 # Run this from the repo root (where cloudbuild.yaml lives). This is the
-# manual equivalent of what a GitHub trigger would have done automatically , 
+# manual equivalent of what a GitHub trigger would have done automatically ,
 # it builds the image, pushes it to Artifact Registry, and deploys it to
 # Cloud Run, all in one command, using the service account from step 5.
 gcloud builds submit --config cloudbuild.yaml . \
@@ -222,6 +222,6 @@ gcloud billing projects unlink gcp-fde-project
 gcloud projects delete gcp-fde-project --quiet
 ```
 
-`gcloud projects delete` alone is enough to remove every resource inside it , 
+`gcloud projects delete` alone is enough to remove every resource inside it ,
 Option A is only useful if you want to keep the project around but wipe the
 demo out of it.

@@ -11,7 +11,7 @@ import { API_BASE, INGESTION_API_BASE, adminHeaders } from './common.js';
  *   admin    - true adds the X-User-Email header the admin-only routes check
  *
  * Always resolves to the parsed JSON body (or null when there is none), and
- * throws Error(<backend detail>) on any non-2xx response or network failure , 
+ * throws Error(<backend detail>) on any non-2xx response or network failure ,
  * so every caller can rely on "it returned" meaning "it worked".
  */
 const REQUEST_TIMEOUT_MS = 20000;

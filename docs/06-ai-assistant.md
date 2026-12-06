@@ -126,7 +126,7 @@ Either way the behaviour is identical.
 attached to the live agent ,  is the reply non‑empty? how long is it? and, on
 30% of replies, an LLM judge rating whether it stayed on‑topic and didn't
 invent details. Controlled by `settings.online_evals_enabled`
-(`ONLINE_EVALS_ENABLED` in `.env`/deploy config), which defaults to `false` , 
+(`ONLINE_EVALS_ENABLED` in `.env`/deploy config), which defaults to `false` ,
 evals run offline only unless you explicitly turn this on. If you do, the
 scores stream to Logfire's *AI Evaluations → Live monitoring* view, so it also
 needs a real `LOGFIRE_TOKEN` to actually leave the process.
@@ -143,6 +143,6 @@ python -m backend.evals.chatbot_evals
 ```
 
 It hits the real agent, the real Groq models, and the real product database
-(needs a live `GROQ_API_KEY` and `MONGO_URI`) and prints a pass/fail report , 
+(needs a live `GROQ_API_KEY` and `MONGO_URI`) and prints a pass/fail report ,
 nothing is mocked, and nothing needs to leave the process for you to see the
 results.

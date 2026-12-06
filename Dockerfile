@@ -2,7 +2,7 @@
 FROM python:3.11-slim
 WORKDIR /app
 
-# uv — fast Python package installer (astral.sh/uv)
+# uv ,  fast Python package installer (astral.sh/uv)
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 # Install backend dependencies

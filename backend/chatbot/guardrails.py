@@ -1,5 +1,5 @@
 """
-Guardrails for the shopping assistant, using two Groq-hosted safety models , 
+Guardrails for the shopping assistant, using two Groq-hosted safety models ,
 screened before a message ever reaches the main agent, and again before the
 agent's reply ever reaches the user:
 

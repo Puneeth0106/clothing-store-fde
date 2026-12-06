@@ -48,7 +48,7 @@ for module in ROUTE_MODULES:
 def frontend_config():
     """
     Tells the frontend where the ingestion service lives. The monolith serves
-    both reads and writes itself, so ingestion is just this same origin , 
+    both reads and writes itself, so ingestion is just this same origin ,
     without this, the frontend falls back to guessing port 8001 (the split
     services' ingestion port), which isn't running here and breaks any write
     call (e.g. Google sign-in) with a fetch failure.
