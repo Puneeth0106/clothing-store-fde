@@ -10,3 +10,4 @@ logfire
 mongomock
 Pillow
 ruff
+pydantic-ai-slim[openai,groq]==2.79.0

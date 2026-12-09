@@ -5,23 +5,24 @@ The Pydantic AI shopping agent: system prompt, dependencies, and its
 Routed through Portkey when configured (see utils/llm_gateway.py), otherwise
 talks to Groq directly.
 """
-from typing import List, Optional, Dict, Any
 
-from pydantic import BaseModel
-from pydantic_ai import Agent, RunContext
+from typing import Annotated, Any
+
+from pydantic import BaseModel, Field
+from pydantic_ai import Agent, ModelRetry, RunContext
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.openai import OpenAIProvider
 
 from ..config import REFUSAL_MESSAGE, settings
 from ..database import products_collection
 from ..utils.images import resolve_image_field
-from ..utils.mongo import case_insensitive_contains, case_insensitive_exact, price_range_filter
 from ..utils.llm_gateway import (
     PORTKEY_API_KEY,
     PORTKEY_BASE_URL,
     is_portkey_configured,
     resolve_model_name,
 )
+from ..utils.mongo import case_insensitive_contains, case_insensitive_exact, price_range_filter
 
 RAW_AGENT_MODEL = settings.agent_model_name
 
@@ -31,16 +32,20 @@ SYSTEM_PROMPT = (
     "\n\n"
     "RULES:\n"
     "1. If the user greets you or asks who you are → reply naturally and warmly.\n"
-    "2. If the user wants to browse, find, or buy products → ALWAYS call the `search_products` tool with the right filters. Never describe products yourself.\n"
-    "3. After calling `search_products`, confirm to the user what you searched for (e.g. 'Here are men's shirts under ₹2000!').\n"
-    f"4. If the user asks something completely unrelated to shopping or clothes, reply: '{REFUSAL_MESSAGE}'\n"
+    "2. If the user wants to browse, find, or buy products → ALWAYS call "
+    "the `search_products` tool with the right filters. Never describe products yourself.\n"
+    "3. After calling `search_products`, confirm to the user what you searched for "
+    "(e.g. 'Here are men's shirts under ₹2000!').\n"
+    "4. If the user asks something completely unrelated to shopping or clothes, "
+    f"reply: '{REFUSAL_MESSAGE}'\n"
     "5. DO NOT make up product names, prices, or details ever."
 )
 
 
 class StoreDeps(BaseModel):
     """Side-channel for a single agent run: the products `search_products` found."""
-    found_products: List[Dict[str, Any]] = []
+
+    found_products: list[dict[str, Any]] = Field(default_factory=list)
 
 
 if is_portkey_configured():
@@ -72,10 +77,10 @@ agent = Agent(
 @agent.tool
 def search_products(
     ctx: RunContext[StoreDeps],
-    category: Optional[str] = None,
-    keyword: Optional[str] = None,
-    max_price: Optional[int] = None,
-    min_price: Optional[int] = None,
+    category: str | None = None,
+    keyword: str | None = None,
+    max_price: Annotated[int, Field(strict=True, ge=0)] | None = None,
+    min_price: Annotated[int, Field(strict=True, ge=0)] | None = None,
 ) -> str:
     """
     Search the LUXE product database.
@@ -89,7 +94,18 @@ def search_products(
     Returns:
         A short confirmation string of what was found.
     """
-    query: Dict[str, Any] = {}
+    # Clear prior tool results before validating a later search in the same run.
+    ctx.deps.found_products = []
+    if category is not None:
+        category = category.strip().lower()
+        if category not in {"men", "women", "kids"}:
+            raise ModelRetry("Category must be men, women, or kids.")
+    for bound in (min_price, max_price):
+        if bound is not None and (type(bound) is not int or bound < 0):
+            raise ModelRetry("Prices must be nonnegative whole rupees.")
+    if min_price is not None and max_price is not None and min_price > max_price:
+        raise ModelRetry("Minimum price must not exceed maximum price.")
+    query: dict[str, Any] = {}
 
     if category:
         query["category"] = case_insensitive_exact(category.strip())
