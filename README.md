@@ -23,14 +23,26 @@ shopping agent and external services. It does not claim live-service validation.
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-test.txt
+export GROQ_API_KEY=offline-test-placeholder
+export MONGO_URI=mongodb://127.0.0.1:27017
+export LOGFIRE_IGNORE_NO_CONFIG=1
 python -m pytest -q
-ruff check backend/bulk_import.py backend/routes/products_bulk.py tests
+ruff check backend/bulk_import.py backend/routes/products_bulk.py backend/chatbot/agent.py backend/chatbot/pipeline.py backend/chatbot/guardrails.py backend/routes/chatbot.py tests
 ```
 
 Tests run real multipart HTTP requests and real XLSX/ZIP/image parsing. MongoDB is
 replaced with mongomock; no model providers or remote database are contacted.
 These checks do not start the entire store or verify MongoDB transaction behavior.
 The CI definition repeats these checks on Python 3.11/3.12; hosted results are recorded in the pull request.
+
+## Day 2 delivery
+
+Chat now blocks on unavailable guards, malformed verdicts and guard deadlines,
+and discards both reply and products when output screening fails. Product search
+validates category and whole nonnegative price bounds before querying the catalog.
+The actual Pydantic AI tool loop is exercised with a controlled model and mongomock,
+including retries, escaped keywords and separate concurrent requests. See the
+[chat contract](docs/CHAT_BEHAVIOR.md) for deadlines, coverage and limits.
 
 ## Full application
 
@@ -50,4 +62,4 @@ Do not deploy it to untrusted users based on the local import tests.
 Database inserts are not transactional or idempotent. A MongoDB failure can leave
 partial writes, and retries can create duplicate products. Limits apply after
 multipart parsing and do not replace server request/concurrency limits. Remaining
-agent behavior and integration work belong to the next two distinct work dates.
+full-runtime integration work belongs to the third distinct work date.
