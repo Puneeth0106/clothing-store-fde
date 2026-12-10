@@ -21,6 +21,35 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install -r requirements-test.txt
-      - run: ruff check backend/bulk_import.py backend/routes/products_bulk.py backend/chatbot/agent.py backend/chatbot/pipeline.py backend/chatbot/guardrails.py backend/routes/chatbot.py tests
+      - run: ruff check backend/bulk_import.py backend/routes/products_bulk.py backend/chatbot/agent.py backend/chatbot/pipeline.py backend/chatbot/guardrails.py backend/routes/chatbot.py tests scripts/smoke_http.py main.py backend/config.py backend/database.py backend/utils/passwords.py
+      - run: python -m pip check
       - run: python -m pytest -q
       - run: python -m compileall -q backend main.py
+
+  runtime-integration:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1})'"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      LUXE_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-test.txt
+      - run: python -m pip check
+      - run: python -m pytest -q tests/test_runtime.py
+  container-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: bash scripts/container_smoke.sh

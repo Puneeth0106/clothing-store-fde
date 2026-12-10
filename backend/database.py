@@ -6,6 +6,7 @@ and the unique-account indexes are created by :func:`ensure_indexes`, which the
 app calls once on startup from its lifespan handler. This keeps the test suite
 fully offline (the tests swap these collections for in-memory fakes).
 """
+
 from pymongo import MongoClient
 
 from .config import settings
@@ -13,8 +14,13 @@ from .config import settings
 MONGO_URI = settings.mongo_uri
 
 # MongoClient does not connect until the first operation, so this is import-safe.
-client = MongoClient(MONGO_URI)
-db = client["ecommerce_db"]
+client = MongoClient(
+    MONGO_URI,
+    serverSelectionTimeoutMS=settings.mongo_timeout_ms,
+    connectTimeoutMS=settings.mongo_timeout_ms,
+    socketTimeoutMS=settings.mongo_timeout_ms,
+)
+db = client[settings.mongo_database]
 
 users_collection = db["users"]
 products_collection = db["products"]

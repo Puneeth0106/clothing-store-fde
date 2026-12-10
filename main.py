@@ -1,20 +1,31 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import logfire
 import uvicorn
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
-from backend.routes import products, products_bulk, orders, cart, chatbot, auth, google_auth, profile
 from backend.config import settings
-from backend.database import ensure_indexes
-
+from backend.database import client, ensure_indexes
+from backend.routes import (
+    auth,
+    cart,
+    chatbot,
+    google_auth,
+    orders,
+    products,
+    products_bulk,
+    profile,
+)
 
 # Configure Logfire for Observability. The SDK looks for LOGFIRE_TOKEN; this
 # project historically stores it as LOGFIRE_API_KEY, so settings accepts either.
 # Configured before the lifespan below runs, so a startup failure is traced too.
 logfire.configure(
-    send_to_logfire='if-token-present',
+    send_to_logfire="if-token-present",
     token=settings.logfire_write_token,
 )
 
@@ -23,11 +34,14 @@ logfire.configure(
 async def lifespan(app: FastAPI):
     """Run once on startup: create the unique-account indexes in MongoDB."""
     try:
-        ensure_indexes()
-    except Exception:
-        logfire.exception("Startup failed: could not reach MongoDB to create indexes")
-        raise
-    yield
+        try:
+            await run_in_threadpool(ensure_indexes)
+        except Exception:
+            logfire.exception("Startup failed: could not reach MongoDB to create indexes")
+            raise
+        yield
+    finally:
+        client.close()
 
 
 # Initialize FastAPI app
@@ -56,8 +70,28 @@ def frontend_config():
     return {"ingestion_base_url": ""}
 
 
+@app.get("/healthz")
+def health():
+    """Process liveness; this endpoint does not contact external services."""
+    return {"status": "ok"}
+
+
+@app.get("/readyz")
+def readiness():
+    """Database readiness only, without leaking connection details."""
+    try:
+        client.admin.command("ping")
+    except Exception:
+        return JSONResponse(status_code=503, content={"status": "unavailable"})
+    return {"status": "ready"}
+
+
 # Serve the vanilla-JS frontend at the root.
-app.mount("/", StaticFiles(directory="Frontend", html=True), name="frontend")
+app.mount(
+    "/",
+    StaticFiles(directory=Path(__file__).resolve().parent / "Frontend", html=True),
+    name="frontend",
+)
 
 if __name__ == "__main__":
     print("Starting backend server (FastAPI)...")
