@@ -4,7 +4,8 @@
 # Test tools live in requirements-test.txt.
 
 # --- Web framework ---
-fastapi
+# Logfire 6.2.0 crashes on FastAPI >=0.166 lifespan dependency setup.
+fastapi==0.165.2
 uvicorn
 python-multipart                 # multipart/form-data uploads (product + avatar images)
 

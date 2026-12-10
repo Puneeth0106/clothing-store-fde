@@ -54,3 +54,24 @@ def test_lifespan_closes_client_when_index_creation_fails(monkeypatch):
     with pytest.raises(RuntimeError, match="unavailable"):
         asyncio.run(start())
     database.close.assert_called_once()
+
+
+def test_instrumented_router_lifespan_starts_and_closes_client(monkeypatch):
+    import asyncio
+
+    import main
+
+    database = Mock()
+    indexes = Mock()
+    monkeypatch.setattr(main, "client", database)
+    monkeypatch.setattr(main, "ensure_indexes", indexes)
+
+    async def start():
+        # The complete FastAPI router catches instrumentation compatibility issues
+        # that calling only our own lifespan function would miss.
+        async with main.app.router.lifespan_context(main.app):
+            indexes.assert_called_once()
+            database.close.assert_not_called()
+
+    asyncio.run(start())
+    database.close.assert_called_once()

@@ -53,7 +53,13 @@ The runtime image copies only the application, frontend and dependency file;
 secrets, tests, archives and local history are outside that image context.
 Most runtime dependencies remain unpinned, so successful resolution is a current
 compatibility check, not a reproducible lock or a future compatibility promise.
-Pydantic AI and Pydantic Evals share the supplied 2.79.0 version.
+Pydantic AI and Pydantic Evals share the supplied 2.79.0 version. FastAPI is
+pinned to 0.165.2 because Logfire 6.2.0 crashes when newer FastAPI versions call
+its dependency wrapper with no HTTP request during lifespan setup. A full-router
+lifespan regression covers this even when MongoDB integration is skipped.
+FastAPI's [release notes](https://fastapi.tiangolo.com/release-notes/#01660) document
+the lifespan dependency change in 0.166.0. Upgrade this pair only after the full
+runtime/container checks pass.
 
 ## Limits that remain
 

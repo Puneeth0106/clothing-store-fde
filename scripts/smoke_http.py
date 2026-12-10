@@ -3,7 +3,7 @@
 import json
 import sys
 import time
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 base = sys.argv[1].rstrip("/")
@@ -24,7 +24,7 @@ while True:
     try:
         if request("/readyz")[0] == 200:
             break
-    except (URLError, TimeoutError):
+    except OSError:
         pass
     if time.monotonic() >= deadline:
         raise RuntimeError("Application did not become ready")
