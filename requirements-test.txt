@@ -1,13 +1,5 @@
+-r requirements.txt
 pytest
-fastapi
 httpx
-openpyxl
-pymongo
-pydantic-settings
-python-dotenv
-python-multipart
-logfire
 mongomock
-Pillow
 ruff
-pydantic-ai-slim[openai,groq]==2.79.0

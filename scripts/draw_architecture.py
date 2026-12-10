@@ -41,7 +41,7 @@ def arrow(x, y, end):
 
 
 text((50, 28), "LUXE | Clothing Store FDE", 38)
-text((50, 85), "Supplied application plus locally verified bulk ingestion", 23)
+text((50, 85), "Bounded imports, guarded shopping agent and runtime integration", 23)
 box(
     50,
     150,
@@ -66,7 +66,7 @@ box(
     400,
     185,
     "MongoDB",
-    "Products, users, carts, orders\nLive database unverified\nTests use mongomock",
+    "Products, users, carts, orders\nDisposable MongoDB CI\nUnit tests use mongomock",
     3,
 )
 arrow(450, 240, 600)
@@ -91,14 +91,15 @@ box(
     410,
     700,
     220,
-    "Supplied shopping assistant",
+    "Guarded shopping assistant",
     (
         "Input guards > Pydantic AI > output guard\n"
         "Catalog search tool, up to 8 products\n"
         "Groq directly or optional Portkey gateway\n"
-        "Live provider and guard behavior unverified"
+        "Controlled tool-loop tests; live models unverified"
     ),
     5,
+    True,
 )
 box(
     50,
@@ -107,7 +108,7 @@ box(
     175,
     "Delivery boundary",
     (
-        "Day 1 tested locally. CI checks Python 3.11 and 3.12.\n"
+        "Three work dates. Python checks, MongoDB integration and container CI.\n"
         "Admin identity trusts an email header. Inserts are not atomic or idempotent.\n"
         "Source credit retained; original license scope unresolved. No deployment claim."
     ),

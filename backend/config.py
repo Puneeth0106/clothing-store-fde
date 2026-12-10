@@ -12,7 +12,9 @@ Modules that hand raw environment values straight to a third-party client (for
 example ``groq.AsyncGroq()``, which reads ``GROQ_API_KEY`` itself) keep working:
 importing this module also runs ``load_dotenv()``, which populates ``os.environ``.
 """
+
 from dotenv import load_dotenv
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Populate os.environ from .env once, for libraries that read it directly.
@@ -45,6 +47,8 @@ class Settings(BaseSettings):
 
     # --- Database ---
     mongo_uri: str | None = None
+    mongo_database: str = "ecommerce_db"
+    mongo_timeout_ms: int = Field(default=5000, ge=100, le=30000)
 
     # --- LLM provider ---
     groq_api_key: str | None = None
@@ -57,7 +61,7 @@ class Settings(BaseSettings):
     # gpt-oss-20b is a Groq *production*-tier model (the guard models below are
     # only available as preview, but they are purpose-built and have no
     # production equivalent). Groq's offline eval judge stays on gpt-oss-120b.
-    agent_model_name: str = "openai/gpt-oss-20b"          # the shopping agent's LLM
+    agent_model_name: str = "openai/gpt-oss-20b"  # the shopping agent's LLM
     guard_model_name: str = "openai/gpt-oss-safeguard-20b"
     prompt_guard_model_name: str = "meta-llama/llama-prompt-guard-2-86m"
 

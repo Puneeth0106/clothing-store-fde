@@ -1,7 +1,7 @@
 # Runtime dependencies for LUXE.
 #
-# Unpinned ,  install the current compatible versions. Dev / test extras live in
-# requirements-dev.txt.
+# Direct runtime requirements. CI installs this complete set and checks compatibility.
+# Test tools live in requirements-test.txt.
 
 # --- Web framework ---
 fastapi
@@ -18,20 +18,20 @@ pymongo
 
 # --- Authentication ---
 bcrypt                           # password hashing
-google-auth                      # Google Sign-In: verifies the ID-token signature
+google-auth[requests]            # Google Sign-In: verifies the ID-token signature
 
 # --- Spreadsheet ingestion ---
 openpyxl                         # bulk product upload (.xlsx workbook)
 
 # --- AI shopping assistant ---
 pydantic-ai-slim[openai,groq]==2.79.0  # agent + OpenAI-compatible / Groq model providers
-pydantic-evals                   # offline eval suite + live online evaluators
+pydantic-evals==2.79.0           # offline eval suite + live online evaluators
 groq                             # guardrail models, called directly (AsyncGroq)
 openai                           # guardrail models via the Portkey gateway (AsyncOpenAI)
 
 # --- Observability ---
 logfire[fastapi]                 # tracing + FastAPI / Pydantic / Pydantic-AI instrumentation
-pydantic-evals[logfire]
+pydantic-evals[logfire]==2.79.0
 # Bulk import image verification
 Pillow
 python-dotenv
